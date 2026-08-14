@@ -55,7 +55,7 @@ class CRListView(
         return ["CR", "Title", "Status", "Logic", "Procedure", "Updated"]
 
     def get_csv_row(self, obj):
-        return [obj.cr_number, obj.title, obj.status, obj.logic_number, obj.procedure, obj.updated_at]
+        return [obj.cr_number, obj.title, obj.status, ", ".join(obj.logic_list), ", ".join(obj.procedure_list), obj.updated_at]
 
 
 class CRDetailView(LoginRequired, ViewTrackingMixin, DetailView):

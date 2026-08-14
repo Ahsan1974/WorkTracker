@@ -35,7 +35,7 @@
       <tr data-href="{{ cr.get_absolute_url }}">
         <td><code>{{ cr.cr_number }}</code></td>
         <td><a class="row-title" href="{{ cr.get_absolute_url }}">{{ cr.title }}</a></td>
-        <td>{{ cr.logic_number|default:"—" }}</td>
+        <td>{% if cr.logic_list %}{{ cr.logic_list|join:", " }}{% else %}—{% endif %}</td>
         <td>{{ cr.status|badge_status }}</td>
         <td class="text-muted">{{ cr.updated_at|relative_when }}</td>
         <td>

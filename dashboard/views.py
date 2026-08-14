@@ -1,5 +1,6 @@
 import io
 import zipfile
+from calendar import monthrange
 from datetime import date, timedelta
 from pathlib import Path
 from shutil import copy2
@@ -39,16 +40,22 @@ class DashboardView(TemplateView):
             ChangeRequest.Status.TESTING,
         ]
         today = timezone.localdate()
-        week_ago = today - timedelta(days=6)
+        month_start = today.replace(day=1)
+        days_in_month = monthrange(today.year, today.month)[1]
 
         ticket_status = {row["status"]: row["n"] for row in tickets.values("status").annotate(n=Count("id"))}
         trend_labels = []
         trend_tickets = []
         trend_crs = []
         trend_tasks = []
-        for offset in range(6, -1, -1):
-            day = today - timedelta(days=offset)
-            trend_labels.append(day.strftime("%a"))
+        for day_num in range(1, days_in_month + 1):
+            day = today.replace(day=day_num)
+            trend_labels.append(str(day_num))
+            if day > today:
+                trend_tickets.append(0)
+                trend_crs.append(0)
+                trend_tasks.append(0)
+                continue
             trend_tickets.append(tickets.filter(created_at__date=day).count())
             trend_crs.append(standalone_crs.filter(created_at__date=day).count())
             trend_tasks.append(Task.objects.filter(created_at__date=day).count())
@@ -56,6 +63,7 @@ class DashboardView(TemplateView):
         resolved_tickets = tickets.filter(status__in=[Ticket.Status.RESOLVED, Ticket.Status.CLOSED]).count()
         open_ticket_count = tickets.filter(status__in=open_ticket_statuses).count()
         total_tickets = tickets.count() or 1
+        done_this_month = Task.objects.filter(status=Task.Status.DONE, updated_at__date__gte=month_start).count()
 
         context.update(
             {
@@ -72,7 +80,7 @@ class DashboardView(TemplateView):
                     "commands": Command.objects.filter(is_archived=False).count(),
                     "alerts": Reminder.objects.filter(is_done=False, remind_at__gte=now).count(),
                     "cab_notes": CabNote.objects.count(),
-                    "done_this_week": Task.objects.filter(status=Task.Status.DONE, updated_at__date__gte=week_ago).count(),
+                    "done_this_month": done_this_month,
                     "ticket_close_rate": round(100 * resolved_tickets / total_tickets),
                 },
                 "chart_data": {
@@ -87,12 +95,12 @@ class DashboardView(TemplateView):
                         ticket_status.get(Ticket.Status.RESOLVED, 0),
                         ticket_status.get(Ticket.Status.CLOSED, 0),
                     ],
-                    "task_labels": ["Overdue", "Today", "Upcoming", "Done this week"],
+                    "task_labels": ["Overdue", "Today", "Upcoming", "Done this month"],
                     "task_values": [
                         Task.objects.overdue().count(),
                         Task.objects.due_today().count(),
                         Task.objects.upcoming().count(),
-                        Task.objects.filter(status=Task.Status.DONE, updated_at__date__gte=week_ago).count(),
+                        done_this_month,
                     ],
                 },
                 "open_tickets": tickets.filter(status__in=open_ticket_statuses).order_by("-updated_at")[:8],

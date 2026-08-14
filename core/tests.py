@@ -117,6 +117,8 @@ class WorkflowTests(TestCase):
         self.assertContains(response, "<title>workhub</title>", html=False)
         self.assertContains(response, "CAB notes")
         self.assertContains(response, "Upcoming alerts")
+        self.assertContains(response, "Work this month")
+        self.assertContains(response, "Done this month")
 
     def test_cab_note_create(self):
         response = self.client.post(
@@ -167,3 +169,34 @@ class WorkflowTests(TestCase):
         listing = self.client.get(reverse("core:credential-list"))
         self.assertContains(listing, "Office VPN")
         self.assertContains(listing, "ahsan")
+
+    @override_settings(CREDENTIALS_VAULT_PASSWORD="test-vault")
+    def test_credentials_ask_password_on_each_visit(self):
+        self.client.post(reverse("core:credential-unlock"), {"password": "test-vault"})
+        self.assertEqual(self.client.get(reverse("core:credential-list")).status_code, 200)
+        self.client.get("/")
+        again = self.client.get(reverse("core:credential-list"))
+        self.assertEqual(again.status_code, 302)
+        self.assertIn("/credentials/unlock/", again.url)
+
+    def test_cr_multiple_logic_procedure_tables(self):
+        response = self.client.post(
+            reverse("change_requests:create"),
+            {
+                "cr_number": "cr-330",
+                "title": "Multi logic",
+                "status": "open",
+                "logic_items": ["L-1", "L-2"],
+                "procedure_items": ["PAY_UPD", "PAY_INS"],
+                "table_items": ["PAYMENTS", "AUDIT_LOG"],
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        cr = ChangeRequest.objects.get(cr_number="CR-330")
+        self.assertEqual(cr.logic_list, ["L-1", "L-2"])
+        self.assertEqual(cr.procedure_list, ["PAY_UPD", "PAY_INS"])
+        self.assertEqual(cr.tables_list, ["PAYMENTS", "AUDIT_LOG"])
+        detail = self.client.get(cr.get_absolute_url())
+        self.assertContains(detail, "L-2")
+        self.assertContains(detail, "PAY_INS")
+        self.assertContains(detail, "AUDIT_LOG")

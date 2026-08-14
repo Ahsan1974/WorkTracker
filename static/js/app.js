@@ -219,4 +219,24 @@
       }
     });
   });
+
+  document.querySelectorAll("[data-repeat]").forEach((group) => {
+    group.addEventListener("click", (event) => {
+      const add = event.target.closest(".repeat-add");
+      const remove = event.target.closest(".repeat-remove");
+      if (add) {
+        const row = add.closest(".repeat-row");
+        const clone = row.cloneNode(true);
+        const input = clone.querySelector("input");
+        if (input) input.value = "";
+        row.after(clone);
+        clone.querySelector("input")?.focus();
+      }
+      if (remove) {
+        const rows = group.querySelectorAll(".repeat-row");
+        if (rows.length < 2) return;
+        remove.closest(".repeat-row")?.remove();
+      }
+    });
+  });
 })();

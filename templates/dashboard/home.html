@@ -92,8 +92,8 @@
     <span class="stat-value">{{ stats.cab_notes }}</span>
   </a>
   <a class="stat-tile" href="{% url 'tasks:list' %}">
-    <span class="stat-label">Done this week</span>
-    <span class="stat-value">{{ stats.done_this_week }}</span>
+    <span class="stat-label">Done this month</span>
+    <span class="stat-value">{{ stats.done_this_month }}</span>
   </a>
   <a class="stat-tile" href="{% url 'tickets:list' %}">
     <span class="stat-label">Ticket close rate</span>
@@ -105,7 +105,7 @@
   <section class="wh-card dash-panel">
     <div class="card-body">
       <div class="section-head">
-        <h2>Work this week</h2>
+        <h2>Work this month</h2>
       </div>
       <div class="chart-frame"><canvas id="chart-trend"></canvas></div>
     </div>

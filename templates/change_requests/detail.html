@@ -37,12 +37,30 @@
   <div class="col-lg-8">
     <div class="wh-card mb-4">
       <div class="card-body">
-        <div class="row">
-          <div class="col-md-4"><div class="label-quiet">Logic number</div><p>{{ cr.logic_number|default:"—" }}</p></div>
-          <div class="col-md-8"><div class="label-quiet">Procedure</div><p>{{ cr.procedure|default:"—" }}</p></div>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <div class="label-quiet">Logic number</div>
+            {% if cr.logic_list %}
+              {% for item in cr.logic_list %}<p class="mb-1">{{ item }}</p>{% endfor %}
+            {% else %}
+              <p>—</p>
+            {% endif %}
+          </div>
+          <div class="col-md-8">
+            <div class="label-quiet">Procedure</div>
+            {% if cr.procedure_list %}
+              {% for item in cr.procedure_list %}<p class="mb-1">{{ item }}</p>{% endfor %}
+            {% else %}
+              <p>—</p>
+            {% endif %}
+          </div>
         </div>
         <div class="label-quiet">Tables changed</div>
-        <p>{{ cr.tables_changed|linebreaksbr|default:"—" }}</p>
+        {% if cr.tables_list %}
+          {% for item in cr.tables_list %}<p class="mb-1">{{ item }}</p>{% endfor %}
+        {% else %}
+          <p>—</p>
+        {% endif %}
         <div class="label-quiet">Important queries</div>
         {% if cr.important_queries %}
           <pre class="query-block">{{ cr.important_queries }}</pre>

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% block title %}{{ page_title }} — WorkHub{% endblock %}
 {% block content %}
 <h1 class="page-title mb-2">{{ page_title }}</h1>
 {% if project %}<p class="page-sub mb-4">This CR will be linked to {{ project.code }} as a milestone.</p>{% else %}<p class="page-sub mb-4">Standalone CR — not linked to a project.</p>{% endif %}
@@ -8,11 +7,40 @@
   {% include "includes/field.html" with field=form.cr_number %}
   {% include "includes/field.html" with field=form.title %}
   {% include "includes/field.html" with field=form.status %}
-  <div class="row">
-    <div class="col-md-4">{% include "includes/field.html" with field=form.logic_number %}</div>
-    <div class="col-md-8">{% include "includes/field.html" with field=form.procedure %}</div>
+
+  <div class="repeat-field mb-3" data-repeat>
+    <label class="form-label">Logic number</label>
+    {% for value in form.logic_values %}
+    <div class="repeat-row">
+      <input class="form-control" name="logic_items" value="{{ value }}" placeholder="Logic number">
+      <button class="btn btn-ghost btn-sm repeat-add" type="button" aria-label="Add logic">+</button>
+      <button class="btn btn-ghost btn-sm repeat-remove" type="button" aria-label="Remove logic">−</button>
+    </div>
+    {% endfor %}
   </div>
-  {% include "includes/field.html" with field=form.tables_changed %}
+
+  <div class="repeat-field mb-3" data-repeat>
+    <label class="form-label">Procedure</label>
+    {% for value in form.procedure_values %}
+    <div class="repeat-row">
+      <input class="form-control" name="procedure_items" value="{{ value }}" placeholder="Procedure name">
+      <button class="btn btn-ghost btn-sm repeat-add" type="button" aria-label="Add procedure">+</button>
+      <button class="btn btn-ghost btn-sm repeat-remove" type="button" aria-label="Remove procedure">−</button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="repeat-field mb-3" data-repeat>
+    <label class="form-label">Tables changed</label>
+    {% for value in form.table_values %}
+    <div class="repeat-row">
+      <input class="form-control" name="table_items" value="{{ value }}" placeholder="Table name">
+      <button class="btn btn-ghost btn-sm repeat-add" type="button" aria-label="Add table">+</button>
+      <button class="btn btn-ghost btn-sm repeat-remove" type="button" aria-label="Remove table">−</button>
+    </div>
+    {% endfor %}
+  </div>
+
   {% include "includes/field.html" with field=form.important_queries %}
   {% include "includes/field.html" with field=form.notes %}
   <div class="action-bar">

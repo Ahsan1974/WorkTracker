@@ -27,8 +27,8 @@ class ChangeRequest(ArchivableModel):
         default=Status.OPEN,
         db_index=True,
     )
-    logic_number = models.CharField(max_length=120, blank=True)
-    procedure = models.CharField(max_length=300, blank=True)
+    logic_number = models.TextField(blank=True)
+    procedure = models.TextField(blank=True)
     tables_changed = models.TextField(
         blank=True,
         help_text="Tables you changed for this CR.",
@@ -52,3 +52,19 @@ class ChangeRequest(ArchivableModel):
     @property
     def is_milestone(self):
         return self.project_id is not None
+
+    @staticmethod
+    def _split_lines(value):
+        return [line.strip() for line in (value or "").splitlines() if line.strip()]
+
+    @property
+    def logic_list(self):
+        return self._split_lines(self.logic_number)
+
+    @property
+    def procedure_list(self):
+        return self._split_lines(self.procedure)
+
+    @property
+    def tables_list(self):
+        return self._split_lines(self.tables_changed)

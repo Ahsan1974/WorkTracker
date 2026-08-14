@@ -755,4 +755,21 @@ html[data-theme="dark"] { color-scheme: dark; }
 }
 .vault-card { width: min(440px, 100%); }
 .secret-mask { letter-spacing: 0.12em; }
+.repeat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.repeat-row .form-control { flex: 1; }
+.repeat-add, .repeat-remove {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.repeat-field .repeat-row:only-child .repeat-remove {
+  visibility: hidden;
+}
 
