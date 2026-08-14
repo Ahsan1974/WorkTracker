@@ -1,0 +1,36 @@
+{% if page_obj.paginator.num_pages > 1 or per_page %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+  <div class="text-muted small">
+    {% if page_obj %}
+      Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+    {% endif %}
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <form method="get" class="d-flex align-items-center gap-1">
+      {% for key, value in request.GET.items %}
+        {% if key != "per_page" and key != "page" %}
+          <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endif %}
+      {% endfor %}
+      <select name="per_page" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="20" {% if per_page == "20" %}selected{% endif %}>20</option>
+        <option value="50" {% if per_page == "50" %}selected{% endif %}>50</option>
+        <option value="100" {% if per_page == "100" %}selected{% endif %}>100</option>
+      </select>
+    </form>
+    {% if page_obj.has_other_pages %}
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.previous_page_number }}">Prev</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Projects — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-sub">Each project holds its own milestone CRs.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'projects:create' %}">Create Project</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search projects..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 action-bar">
+      <button class="btn btn-accent">Filter</button>
+      {% if has_filters %}<a class="btn btn-ghost" href="{% url 'projects:list' %}">Clear</a>{% endif %}
+    </div>
+  </div>
+</form>
+{% if projects %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>Code</th><th>Name</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for project in projects %}
+      <tr data-href="{{ project.get_absolute_url }}">
+        <td><code>{{ project.code }}</code></td>
+        <td><a class="row-title" href="{{ project.get_absolute_url }}">{{ project.name }}</a></td>
+        <td>{{ project.status|badge_status }}</td>
+        <td class="text-muted">{{ project.updated_at|relative_when }}</td>
+        <td>
+          {% url 'projects:update' project.pk as edit_u %}
+          {% url 'projects:archive' project.pk as arch_u %}
+          {% url 'projects:delete' project.pk as del_u %}
+          {% include "includes/row_actions.html" with view_url=project.get_absolute_url edit_url=edit_u archive_url=arch_u delete_url=del_u %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No projects yet" message="Create a project, then add milestone CRs inside it." action_url="/projects/new/" action_label="+ Add Project" icon="folder-kanban" %}
+{% endif %}
+{% endblock %}

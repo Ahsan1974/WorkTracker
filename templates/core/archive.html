@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Archive — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-2">Archive</h1>
+<p class="page-sub mb-4">Finished work stays here for at least 30 days before you should permanently delete it.</p>
+
+{% if projects %}
+  <h2 class="h5 mt-4">Projects</h2>
+  {% for item in projects %}
+    <div class="work-row">
+      <a href="{{ item.get_absolute_url }}">{{ item }}</a>
+      <span class="text-muted small">{{ item.days_in_archive }} / 30 days</span>
+    </div>
+  {% endfor %}
+{% endif %}
+{% if tickets %}
+  <h2 class="h5 mt-4">Tickets</h2>
+  {% for item in tickets %}
+    <div class="work-row">
+      <a href="{{ item.get_absolute_url }}">{{ item }}</a>
+      <span class="text-muted small">{{ item.days_in_archive }} / 30 days</span>
+    </div>
+  {% endfor %}
+{% endif %}
+{% if change_requests %}
+  <h2 class="h5 mt-4">Change Requests</h2>
+  {% for item in change_requests %}
+    <div class="work-row">
+      <a href="{{ item.get_absolute_url }}">{{ item }}</a>
+      <span class="text-muted small">{{ item.days_in_archive }} / 30 days</span>
+    </div>
+  {% endfor %}
+{% endif %}
+{% if commands %}
+  <h2 class="h5 mt-4">Commands</h2>
+  {% for item in commands %}
+    <div class="work-row">
+      <a href="{{ item.get_absolute_url }}">{{ item }}</a>
+      <span class="text-muted small">{{ item.days_in_archive }} / 30 days</span>
+    </div>
+  {% endfor %}
+{% endif %}
+{% if not projects and not tickets and not change_requests and not commands %}
+  {% include "includes/empty.html" with title="Archive is empty" message="Archive a finished project, ticket, or CR and it will appear here." icon="archive" %}
+{% endif %}
+{% endblock %}

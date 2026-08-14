@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tags — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Tags</h1>
+{% if tags %}
+  <div class="chip-row">
+    {% for tag in tags %}
+      <a class="chip" href="{{ tag.get_absolute_url }}">{{ tag.name }}</a>
+    {% endfor %}
+  </div>
+{% else %}
+  {% include "includes/empty.html" with title="No tags yet" message="Tags appear when you add them to projects, tickets, commands, and notes." icon="tags" %}
+{% endif %}
+{% endblock %}

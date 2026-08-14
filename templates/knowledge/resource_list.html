@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Files & Resources — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h1 class="page-title">Files & Resources</h1>
+    <p class="page-sub">Uploaded files and document links, organized by project.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'knowledge:resource-create' %}">Upload file</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-4"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search files..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="project">
+        <option value="">All projects</option>
+        {% for project in projects %}<option value="{{ project.pk }}" {% if current_filters.project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for value, label in categories %}<option value="{{ value }}" {% if current_filters.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-accent">Filter</button></div>
+  </div>
+</form>
+{% if resources %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>Title</th><th>Project</th><th>Category</th><th>Type</th><th>Version</th><th>Updated</th></tr></thead>
+    <tbody>
+      {% for resource in resources %}
+      <tr data-href="{{ resource.get_absolute_url }}">
+        <td><a class="row-title" href="{{ resource.get_absolute_url }}">{% if resource.is_favorite %}★ {% endif %}{{ resource.title }}</a></td>
+        <td>{{ resource.project.code|default:"—" }}</td>
+        <td>{{ resource.get_category_display }}</td>
+        <td>{{ resource.get_resource_type_display }}</td>
+        <td>{{ resource.version|default:"—" }}</td>
+        <td class="text-muted">{{ resource.updated_at|relative_when }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No files found" message="Upload a deployment guide, RCA, or requirements document." action_url="/resources/new/" action_label="+ Upload File" icon="file-stack" %}
+{% endif %}
+{% endblock %}

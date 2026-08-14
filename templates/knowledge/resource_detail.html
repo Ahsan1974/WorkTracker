@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ resource.title }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'knowledge:resource-list' %}">Files</a></li>
+    <li class="breadcrumb-item active">{{ resource.title }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">{{ resource.title }}</h1>
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'core:favorite-resource' resource.pk %}">{% csrf_token %}
+      <button class="btn btn-ghost">{% if resource.is_favorite %}★{% else %}☆{% endif %}</button>
+    </form>
+    <a class="btn btn-ghost" href="{% url 'knowledge:resource-update' resource.pk %}">Edit metadata</a>
+    {% if resource.uploaded_file %}
+      <a class="btn btn-accent" href="{% url 'knowledge:resource-download' resource.pk %}">Download</a>
+    {% endif %}
+    <a class="btn btn-ghost text-danger" href="{% url 'knowledge:resource-delete' resource.pk %}">Delete</a>
+  </div>
+</div>
+<div class="wh-card mb-3"><div class="card-body">
+  <p>File: {{ resource.filename|default:"—" }}</p>
+  <p>Project: {{ resource.project|default:"—" }}</p>
+  <p>Category: {{ resource.get_category_display }}</p>
+  <p>Type: {{ resource.file_extension|default:resource.get_resource_type_display }}</p>
+  <p>Version: {{ resource.version|default:"—" }}</p>
+  <p>Size: {{ resource.filesize|human_size }}</p>
+  <p>Uploaded: {{ resource.created_at }}</p>
+  {% if resource.external_url %}<p><a href="{{ resource.external_url }}" target="_blank" rel="noopener">Open external URL</a></p>{% endif %}
+  <p>{{ resource.description|linebreaksbr }}</p>
+</div></div>
+{% if resource.uploaded_file and resource.is_previewable %}
+  <div class="wh-card"><div class="card-body">
+    <h2 class="h5">Preview</h2>
+    {% if resource.file_extension in "png,jpg,jpeg,gif,webp" %}
+      <img src="{{ resource.uploaded_file.url }}" alt="{{ resource.title }}" class="img-fluid rounded">
+    {% elif resource.file_extension == "pdf" %}
+      <iframe src="{{ resource.uploaded_file.url }}" style="width:100%;height:70vh;border:0;"></iframe>
+    {% else %}
+      <a class="btn btn-accent" href="{{ resource.uploaded_file.url }}" target="_blank" rel="noopener">View</a>
+    {% endif %}
+  </div></div>
+{% endif %}
+{% endblock %}

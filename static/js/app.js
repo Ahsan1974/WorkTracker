@@ -1,0 +1,118 @@
+(function () {
+  const root = document.documentElement;
+  const storedTheme = localStorage.getItem("workhub-theme") || "system";
+
+  function systemTheme() {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function applyTheme(mode) {
+    const resolved = mode === "system" ? systemTheme() : mode;
+    root.setAttribute("data-theme", resolved);
+    localStorage.setItem("workhub-theme", mode);
+    document.querySelectorAll("[data-theme-option]").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-theme-option") === mode);
+    });
+  }
+
+  applyTheme(storedTheme);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if ((localStorage.getItem("workhub-theme") || "system") === "system") applyTheme("system");
+  });
+
+  document.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-theme-option]");
+    if (option) applyTheme(option.getAttribute("data-theme-option"));
+  });
+
+  const collapsed = localStorage.getItem("workhub-sidebar") === "collapsed";
+  if (collapsed) document.body.classList.add("sidebar-collapsed");
+
+  const toggle = document.getElementById("sidebar-toggle");
+  if (toggle) {
+    toggle.addEventListener("click", () => {
+      if (window.innerWidth < 992) {
+        document.querySelector(".sidebar")?.classList.toggle("open");
+        return;
+      }
+      document.body.classList.toggle("sidebar-collapsed");
+      localStorage.setItem(
+        "workhub-sidebar",
+        document.body.classList.contains("sidebar-collapsed") ? "collapsed" : "expanded"
+      );
+    });
+  }
+
+  if (window.lucide) window.lucide.createIcons();
+
+  document.querySelectorAll(".copy-cmd").forEach((button) => {
+    button.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const pre = button.closest(".command-card")?.querySelector("pre");
+      const text = button.getAttribute("data-command") || pre?.textContent || "";
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = button.textContent;
+        button.textContent = "Copied!";
+        showToast("Command copied.");
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1400);
+      } catch (err) {
+        showToast("Could not copy command.");
+      }
+    });
+  });
+
+  function showToast(message) {
+    const container = document.querySelector(".toast-container");
+    if (!container || !window.bootstrap) return;
+    const el = document.createElement("div");
+    el.className = "toast align-items-center border-0 show";
+    el.setAttribute("role", "alert");
+    el.innerHTML = `<div class="d-flex"><div class="toast-body">${message}</div>
+      <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+    container.appendChild(el);
+    bootstrap.Toast.getOrCreateInstance(el, { delay: 2800 }).show();
+  }
+
+  document.querySelectorAll(".django-toast").forEach((el) => {
+    if (window.bootstrap) bootstrap.Toast.getOrCreateInstance(el, { delay: 3200 }).show();
+  });
+
+  const searchInput = document.getElementById("global-search");
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      searchInput?.focus();
+      searchInput?.select();
+    }
+  });
+
+  let pending = null;
+  document.addEventListener("keydown", (event) => {
+    const tag = event.target.tagName;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || event.target.isContentEditable) return;
+    const key = event.key.toLowerCase();
+    if (pending === "n") {
+      const map = { t: "/tickets/new/", c: "/change-requests/new/", p: "/projects/new/" };
+      if (map[key]) window.location.href = map[key];
+      pending = null;
+      return;
+    }
+    if (key === "n" && !event.ctrlKey && !event.metaKey) {
+      pending = "n";
+      setTimeout(() => {
+        pending = null;
+      }, 900);
+    }
+  });
+
+  document.querySelectorAll("tr[data-href]").forEach((row) => {
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("a, button, form")) return;
+      window.location.href = row.getAttribute("data-href");
+    });
+  });
+})();

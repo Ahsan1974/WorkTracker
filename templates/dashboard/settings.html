@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Settings — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-2">Settings</h1>
+<p class="page-sub mb-4">This is a local personal app. There is no login.</p>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="wh-card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Appearance</h2>
+        <p class="text-muted">Saved in this browser only.</p>
+        <div class="action-bar">
+          <button class="btn btn-ghost" data-theme-option="light" type="button">Light</button>
+          <button class="btn btn-ghost" data-theme-option="dark" type="button">Dark</button>
+          <button class="btn btn-ghost" data-theme-option="system" type="button">System</button>
+        </div>
+      </div>
+    </div>
+    <div class="wh-card">
+      <div class="card-body">
+        <h2 class="h5">Archive policy</h2>
+        <p class="mb-0">Finished projects, tickets, and CRs should be archived rather than deleted. Archived items stay available for at least <strong>30 days</strong>. After that you can permanently delete them from the Archive page.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="wh-card mb-3">
+      <div class="card-body">
+        <h2 class="h5">Application</h2>
+        <p>Timezone: <strong>{{ time_zone }}</strong></p>
+        <p>Debug: <strong>{{ debug }}</strong></p>
+        <p class="mb-0">Database: <code>{{ db_engine }}</code></p>
+      </div>
+    </div>
+    <div class="wh-card">
+      <div class="card-body">
+        <h2 class="h5">Backup</h2>
+        <p class="text-muted">Download a ZIP of your SQLite database. Restore is manual on purpose.</p>
+        <a class="btn btn-accent" href="{% url 'dashboard:backup' %}">Open backup</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

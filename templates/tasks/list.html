@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Tasks — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h1 class="page-title">Tasks</h1>
+    <p class="page-sub">Personal reminders. Not linked to tickets, CRs, or projects.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'tasks:create' %}">Create Task</a>
+</div>
+<div class="chip-row mb-3">
+  <a class="chip {% if bucket == 'overdue' %}active{% endif %}" href="?bucket=overdue">Overdue {{ overdue_count }}</a>
+  <a class="chip {% if bucket == 'today' %}active{% endif %}" href="?bucket=today">Due today {{ due_today_count }}</a>
+  <a class="chip {% if bucket == 'upcoming' %}active{% endif %}" href="?bucket=upcoming">Upcoming {{ upcoming_count }}</a>
+  <a class="chip {% if not bucket %}active{% endif %}" href="{% url 'tasks:list' %}">All</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <input type="hidden" name="bucket" value="{{ bucket }}">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search tasks..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}<option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3"><button class="btn btn-accent">Filter</button></div>
+  </div>
+</form>
+{% if tasks %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>Task</th><th>Status</th><th>Due</th><th></th></tr></thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr data-href="{{ task.get_absolute_url }}">
+        <td><a class="row-title" href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
+        <td>{{ task.status|badge_status }}</td>
+        <td>
+          {{ task.due_date|default:"—" }}
+          {% if task.is_overdue %}<div class="overdue">Overdue by {{ task.overdue_days }} day{{ task.overdue_days|pluralize }}</div>{% endif %}
+        </td>
+        <td>
+          {% if task.status != "done" %}
+          <form method="post" action="{% url 'tasks:complete' task.pk %}" onclick="event.stopPropagation()">{% csrf_token %}
+            <button class="btn btn-ghost btn-sm">Done</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No tasks" message="Add a reminder." action_url="/tasks/new/" action_label="+ Add Task" icon="check-square" %}
+{% endif %}
+{% endblock %}

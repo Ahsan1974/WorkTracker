@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Commands — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="page-title">Commands</h1>
+    <p class="page-sub">SQL and Command Prompt snippets you reuse.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'knowledge:command-create' %}">Create Command</a>
+</div>
+<div class="alert alert-warning">Do not store passwords, API keys, private keys, or production credentials.</div>
+<form method="get" class="mb-3">
+  <input class="form-control form-control-lg" name="q" value="{{ current_filters.q }}" placeholder="Search commands...">
+  <div class="chip-row mt-3">
+    <a class="chip {% if not active_category %}active{% endif %}" href="{% url 'knowledge:command-list' %}{% if current_filters.q %}?q={{ current_filters.q }}{% endif %}">All</a>
+    {% for value, label in categories %}
+      <a class="chip {% if active_category == value %}active{% endif %}" href="?category={{ value }}{% if current_filters.q %}&q={{ current_filters.q }}{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</form>
+{% if commands %}
+  {% for command in commands %}
+    {% include "knowledge/_command_card.html" %}
+  {% endfor %}
+  {% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No commands yet" message="Save SQL or Command Prompt snippets you keep looking up." action_url="/commands/new/" action_label="+ Add Command" icon="terminal" %}
+{% endif %}
+{% endblock %}

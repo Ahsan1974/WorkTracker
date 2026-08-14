@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ ticket.ticket_number }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'tickets:list' %}">Tickets</a></li>
+    <li class="breadcrumb-item active">{{ ticket.ticket_number }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="page-title">{{ ticket.title }}</h1>
+    <div class="action-bar mt-2">
+      <code>{{ ticket.ticket_number }}</code>
+      {{ ticket.status|badge_status }}
+    </div>
+  </div>
+  <div class="action-bar">
+    <a class="btn btn-ghost" href="{% url 'tickets:update' ticket.pk %}">Edit</a>
+    {% if ticket.is_archived %}
+      <form method="post" action="{% url 'tickets:unarchive' ticket.pk %}">{% csrf_token %}<button class="btn btn-ghost">Restore</button></form>
+    {% else %}
+      <form method="post" action="{% url 'tickets:archive' ticket.pk %}">{% csrf_token %}<button class="btn btn-ghost">Archive</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="wh-card">
+      <div class="card-body">
+        <h2 class="h5">Findings</h2>
+        {% if ticket.findings %}
+          <p class="mb-0">{{ ticket.findings|linebreaksbr }}</p>
+        {% else %}
+          <p class="text-muted mb-0">No findings recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="wh-card">
+      <div class="card-body">
+        {% include "includes/packages.html" with packages=packages kind="ticket" object_pk=ticket.pk %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

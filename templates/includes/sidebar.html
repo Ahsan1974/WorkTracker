@@ -1,0 +1,43 @@
+<aside class="sidebar">
+  <div class="brand">
+    <span class="brand-mark"><i data-lucide="hexagon"></i></span>
+    <span class="brand-text">WorkHub</span>
+  </div>
+  <nav>
+    <div class="nav-group">Work</div>
+    <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i data-lucide="layout-dashboard"></i><span class="nav-label">Dashboard</span>
+    </a>
+    <a href="{% url 'projects:list' %}" class="{% if '/projects/' in request.path %}active{% endif %}">
+      <i data-lucide="folder-kanban"></i><span class="nav-label">Projects</span>
+    </a>
+    <a href="{% url 'tickets:list' %}" class="{% if '/tickets/' in request.path %}active{% endif %}">
+      <i data-lucide="ticket"></i><span class="nav-label">Tickets</span>
+    </a>
+    <a href="{% url 'change_requests:list' %}" class="{% if '/change-requests/' in request.path %}active{% endif %}">
+      <i data-lucide="git-pull-request"></i><span class="nav-label">Change Requests</span>
+    </a>
+    <a href="{% url 'tasks:list' %}" class="{% if '/tasks/' in request.path %}active{% endif %}">
+      <i data-lucide="check-square"></i><span class="nav-label">Tasks</span>
+    </a>
+    <div class="nav-group">Library</div>
+    <a href="{% url 'knowledge:command-list' %}" class="{% if '/commands/' in request.path %}active{% endif %}">
+      <i data-lucide="terminal"></i><span class="nav-label">Commands</span>
+    </a>
+    <div class="nav-group">System</div>
+    <a href="{% url 'core:archive' %}" class="{% if request.resolver_match.url_name == 'archive' %}active{% endif %}">
+      <i data-lucide="archive"></i><span class="nav-label">Archive</span>
+    </a>
+    <a href="{% url 'dashboard:settings' %}" class="{% if '/settings/' in request.path %}active{% endif %}">
+      <i data-lucide="settings"></i><span class="nav-label">Settings</span>
+    </a>
+  </nav>
+  {% if recent_views %}
+  <div class="recent-mini">
+    <h6>Recently viewed</h6>
+    {% for item in recent_views %}
+      <a href="{{ item.url }}">{{ item.title }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</aside>

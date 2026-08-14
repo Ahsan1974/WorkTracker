@@ -1,0 +1,24 @@
+<div class="dropdown" onclick="event.stopPropagation()">
+  <button class="btn btn-ghost btn-sm" data-bs-toggle="dropdown">···</button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><a class="dropdown-item" href="{{ view_url }}">View</a></li>
+    {% if edit_url %}<li><a class="dropdown-item" href="{{ edit_url }}">Edit</a></li>{% endif %}
+    {% if archive_url %}
+    <li>
+      <form method="post" action="{{ archive_url }}">
+        {% csrf_token %}
+        <button class="dropdown-item" type="submit">Archive</button>
+      </form>
+    </li>
+    {% endif %}
+    {% if unarchive_url %}
+    <li>
+      <form method="post" action="{{ unarchive_url }}">
+        {% csrf_token %}
+        <button class="dropdown-item" type="submit">Restore</button>
+      </form>
+    </li>
+    {% endif %}
+    {% if delete_url %}<li><a class="dropdown-item text-danger" href="{{ delete_url }}">Delete</a></li>{% endif %}
+  </ul>
+</div>

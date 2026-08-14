@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ task.title }} — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">{{ task.title }}</h1>
+  <div class="action-bar">
+    <a class="btn btn-ghost" href="{% url 'tasks:update' task.pk %}">Edit</a>
+    {% if task.status != "done" %}
+    <form method="post" action="{% url 'tasks:complete' task.pk %}">{% csrf_token %}<button class="btn btn-accent">Mark done</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="wh-card"><div class="card-body">
+  <p>{{ task.status|badge_status }}</p>
+  <p>{{ task.description|linebreaksbr }}</p>
+  <p>Due: {{ task.due_date|default:"—" }}
+    {% if task.is_overdue %}<span class="overdue">Overdue by {{ task.overdue_days }} day{{ task.overdue_days|pluralize }}</span>{% endif %}
+  </p>
+</div></div>
+{% endblock %}

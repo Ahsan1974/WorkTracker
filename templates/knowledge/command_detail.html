@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ command.title }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'knowledge:command-list' %}">Commands</a></li>
+    <li class="breadcrumb-item active">{{ command.title }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">{{ command.title }}</h1>
+  <div class="action-bar">
+    <a class="btn btn-ghost" href="{% url 'knowledge:command-update' command.pk %}">Edit</a>
+    <form method="post" action="{% url 'knowledge:command-archive' command.pk %}">{% csrf_token %}<button class="btn btn-ghost">Archive</button></form>
+  </div>
+</div>
+{% include "knowledge/_command_card.html" %}
+<p class="text-muted">Category: {{ command.get_category_display }}</p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-2">{{ page_title }}</h1>
+{% if project %}<p class="page-sub mb-4">This CR will be linked to {{ project.code }} as a milestone.</p>{% else %}<p class="page-sub mb-4">Standalone CR — not linked to a project.</p>{% endif %}
+<form method="post" class="wh-card p-4" style="max-width:800px;">
+  {% csrf_token %}
+  {% include "includes/field.html" with field=form.cr_number %}
+  {% include "includes/field.html" with field=form.title %}
+  {% include "includes/field.html" with field=form.status %}
+  <div class="row">
+    <div class="col-md-4">{% include "includes/field.html" with field=form.logic_number %}</div>
+    <div class="col-md-8">{% include "includes/field.html" with field=form.procedure %}</div>
+  </div>
+  {% include "includes/field.html" with field=form.tables_changed %}
+  {% include "includes/field.html" with field=form.important_queries %}
+  {% include "includes/field.html" with field=form.notes %}
+  <div class="action-bar">
+    <button class="btn btn-accent" type="submit">Save CR</button>
+    <a class="btn btn-ghost" href="{% if project %}{{ project.get_absolute_url }}{% else %}{% url 'change_requests:list' %}{% endif %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

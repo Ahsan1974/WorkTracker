@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Forbidden — WorkHub{% endblock %}
+{% block content %}
+<div class="wh-card empty-state">
+  <h1 class="page-title">403</h1>
+  <p>You do not have permission to view this page.</p>
+  <a class="btn btn-accent" href="{% url 'dashboard:home' %}">Back to dashboard</a>
+</div>
+{% endblock %}

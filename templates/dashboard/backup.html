@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Backup — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title">Backup</h1>
+<p class="page-sub mb-4">Keep a local copy of your WorkHub data. Restore is manual on purpose — reliability over automation.</p>
+<div class="wh-card mb-3">
+  <div class="card-body">
+    <h2 class="h5">Export database + media</h2>
+    <p>Creates a ZIP containing <code>db.sqlite3</code> and the <code>media/</code> folder.</p>
+    <p class="text-muted mb-3">
+      Database file: {% if db_exists %}{{ db_size|human_size }}{% else %}not found{% endif %}
+      · Uploaded files: {{ media_count }}
+    </p>
+    {% if is_sqlite %}
+      <a class="btn btn-accent" href="{% url 'dashboard:backup-download' %}">Download backup ZIP</a>
+    {% else %}
+      <p class="text-muted">This instance is not using SQLite. Use <code>pg_dump</code> for PostgreSQL and copy the media folder manually.</p>
+    {% endif %}
+  </div>
+</div>
+<div class="wh-card">
+  <div class="card-body">
+    <h2 class="h5">Manual backup</h2>
+    <ol class="mb-0">
+      <li>Stop the development server.</li>
+      <li>Copy <code>db.sqlite3</code> from the project root.</li>
+      <li>Copy the entire <code>media/</code> folder.</li>
+      <li>Store both in a safe location.</li>
+    </ol>
+    <h2 class="h5 mt-4">Manual restore</h2>
+    <p class="text-muted">WorkHub does not restore automatically. Replacing the live database without a backup can cause data loss.</p>
+    <ol class="mb-0">
+      <li>Stop the server.</li>
+      <li>Replace <code>db.sqlite3</code> with your backup copy.</li>
+      <li>Replace <code>media/</code> with the backup media folder.</li>
+      <li>Start the server again.</li>
+    </ol>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ tag.name }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'core:tags' %}">Tags</a></li>
+    <li class="breadcrumb-item active">{{ tag.name }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">{{ tag.name }}</h1>
+{% include "dashboard/_search_group.html" with title="Projects" items=projects %}
+{% include "dashboard/_search_group.html" with title="Tickets" items=tickets %}
+{% include "dashboard/_search_group.html" with title="Change Requests" items=change_requests %}
+{% include "dashboard/_search_group.html" with title="Commands" items=commands %}
+{% include "dashboard/_search_group.html" with title="Files" items=resources %}
+{% include "dashboard/_search_group.html" with title="Notes" items=notes %}
+{% include "dashboard/_search_group.html" with title="Links" items=links %}
+{% endblock %}

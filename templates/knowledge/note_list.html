@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Notes — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h1 class="page-title">Notes</h1>
+    <p class="page-sub">Investigations, RCA, meetings, architecture, and deployment notes.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'knowledge:note-create' %}">+ Note</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-6"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search notes..."></div>
+    <div class="col-md-4">
+      <select class="form-select" name="project">
+        <option value="">All projects</option>
+        {% for project in projects %}<option value="{{ project.pk }}" {% if current_filters.project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-accent">Search</button></div>
+  </div>
+</form>
+{% if notes %}
+  {% for note in notes %}
+    <a href="{{ note.get_absolute_url }}" class="wh-card d-block mb-2 p-3 text-decoration-none" style="color:inherit;">
+      <div class="d-flex justify-content-between">
+        <strong>{% if note.is_pinned %}📌 {% endif %}{% if note.is_favorite %}★ {% endif %}{{ note.title }}</strong>
+        <span class="text-muted small">{{ note.updated_at|relative_when }}</span>
+      </div>
+      <div class="small text-muted">{{ note.content|truncatechars:140 }}</div>
+    </a>
+  {% endfor %}
+  {% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No notes found" message="Capture the solution so you do not have to rediscover it." action_url="/notes/new/" action_label="+ Add Note" icon="notebook-pen" %}
+{% endif %}
+{% endblock %}

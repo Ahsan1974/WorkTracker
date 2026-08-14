@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Search — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-1">Search</h1>
+<p class="page-sub mb-4">{% if q %}Results for “{{ q }}”{% else %}Search tickets, CRs, projects, commands, and tasks.{% endif %}</p>
+<form method="get" class="mb-4" style="max-width:640px;">
+  <input class="form-control" name="q" value="{{ q }}" placeholder="INC-1044, CR-221, select * from..." autofocus>
+</form>
+{% if q %}
+  <p class="text-muted">{{ total }} matching item{{ total|pluralize }}</p>
+  {% include "dashboard/_search_group.html" with title="Projects" items=results.projects %}
+  {% include "dashboard/_search_group.html" with title="Tickets" items=results.tickets %}
+  {% include "dashboard/_search_group.html" with title="Change Requests" items=results.change_requests %}
+  {% include "dashboard/_search_group.html" with title="Commands" items=results.commands %}
+  {% include "dashboard/_search_group.html" with title="Tasks" items=results.tasks %}
+  {% if total == 0 %}
+    {% include "includes/empty.html" with title="No matches" message="Try a ticket number or CR number." %}
+  {% endif %}
+{% endif %}
+{% endblock %}

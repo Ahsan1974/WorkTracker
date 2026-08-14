@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ link.title }} — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">{{ link.title }}</h1>
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'core:favorite-link' link.pk %}">{% csrf_token %}
+      <button class="btn btn-ghost">{% if link.is_favorite %}★{% else %}☆{% endif %}</button>
+    </form>
+    <a class="btn btn-ghost" href="{% url 'knowledge:link-update' link.pk %}">Edit</a>
+    <a class="btn btn-ghost text-danger" href="{% url 'knowledge:link-delete' link.pk %}">Delete</a>
+  </div>
+</div>
+<div class="wh-card"><div class="card-body">
+  <p><a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.url }}</a></p>
+  <p>{{ link.description|linebreaksbr }}</p>
+  <p>Category: {{ link.get_category_display }}</p>
+  {% if link.project %}<p>Project: <a href="{{ link.project.get_absolute_url }}">{{ link.project }}</a></p>{% endif %}
+  <p>Environment: {{ link.environment|default:"—" }}</p>
+</div></div>
+{% endblock %}

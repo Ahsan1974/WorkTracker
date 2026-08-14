@@ -1,0 +1,10 @@
+<header class="topbar">
+  <button class="btn btn-ghost btn-sm" id="sidebar-toggle" type="button" aria-label="Toggle sidebar">
+    <i data-lucide="panel-left"></i>
+  </button>
+  <form class="search-wrap" action="{% url 'dashboard:search' %}" method="get">
+    <i data-lucide="search" class="search-icon"></i>
+    <input id="global-search" class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search tickets, CRs, commands..." autocomplete="off">
+  </form>
+  <span class="kbd d-none d-md-inline">Ctrl K</span>
+</header>

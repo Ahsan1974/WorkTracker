@@ -1,0 +1,12 @@
+{% load workhub %}
+<div class="status-bar">
+  {% for value, label in choices %}
+    {% with count=counts|get_item:value %}
+    <div class="status-col" title="{{ label }}: {{ count }}">
+      <div class="bar" style="height: {{ count|bar_height }}px;"></div>
+      <span>{{ label }}</span>
+      <strong>{{ count }}</strong>
+    </div>
+    {% endwith %}
+  {% endfor %}
+</div>

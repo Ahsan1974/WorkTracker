@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Favorites — WorkHub{% endblock %}
+{% block content %}
+<h1 class="page-title mb-4">Favorites</h1>
+{% if projects %}
+  <h2 class="h5">Projects</h2>
+  {% for item in projects %}<div class="py-2 border-bottom"><a href="{{ item.get_absolute_url }}">★ {{ item }}</a></div>{% endfor %}
+{% endif %}
+{% if commands %}
+  <h2 class="h5 mt-4">Commands</h2>
+  {% for item in commands %}<div class="py-2 border-bottom"><a href="{{ item.get_absolute_url }}">★ {{ item }}</a></div>{% endfor %}
+{% endif %}
+{% if resources %}
+  <h2 class="h5 mt-4">Files</h2>
+  {% for item in resources %}<div class="py-2 border-bottom"><a href="{{ item.get_absolute_url }}">★ {{ item }}</a></div>{% endfor %}
+{% endif %}
+{% if links %}
+  <h2 class="h5 mt-4">Links</h2>
+  {% for item in links %}<div class="py-2 border-bottom"><a href="{{ item.url }}" target="_blank" rel="noopener">★ {{ item }}</a></div>{% endfor %}
+{% endif %}
+{% if notes %}
+  <h2 class="h5 mt-4">Notes</h2>
+  {% for item in notes %}<div class="py-2 border-bottom"><a href="{{ item.get_absolute_url }}">★ {{ item }}</a></div>{% endfor %}
+{% endif %}
+{% if not projects and not commands and not resources and not links and not notes %}
+  {% include "includes/empty.html" with title="No favorites yet" message="Star a project, command, file, link, or note to pin it here." icon="star" %}
+{% endif %}
+{% endblock %}

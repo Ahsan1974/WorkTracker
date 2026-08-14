@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Change Requests — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="page-title">Change Requests</h1>
+    <p class="page-sub">Standalone CRs only. Milestone CRs live inside their project.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'change_requests:create' %}">Create CR</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="CR number, logic, procedure..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 action-bar">
+      <button class="btn btn-accent">Filter</button>
+      {% if has_filters %}<a class="btn btn-ghost" href="{% url 'change_requests:list' %}">Clear</a>{% endif %}
+    </div>
+  </div>
+</form>
+{% if change_requests %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>CR</th><th>Title</th><th>Logic</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for cr in change_requests %}
+      <tr data-href="{{ cr.get_absolute_url }}">
+        <td><code>{{ cr.cr_number }}</code></td>
+        <td><a class="row-title" href="{{ cr.get_absolute_url }}">{{ cr.title }}</a></td>
+        <td>{{ cr.logic_number|default:"—" }}</td>
+        <td>{{ cr.status|badge_status }}</td>
+        <td class="text-muted">{{ cr.updated_at|relative_when }}</td>
+        <td>
+          {% url 'change_requests:update' cr.pk as edit_u %}
+          {% url 'change_requests:archive' cr.pk as arch_u %}
+          {% url 'change_requests:delete' cr.pk as del_u %}
+          {% include "includes/row_actions.html" with view_url=cr.get_absolute_url edit_url=edit_u archive_url=arch_u delete_url=del_u %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No standalone CRs" message="Add a CR here, or open a project and add a milestone CR." action_url="/change-requests/new/" action_label="+ Add CR" icon="git-pull-request" %}
+{% endif %}
+{% endblock %}

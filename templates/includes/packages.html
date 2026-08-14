@@ -1,0 +1,25 @@
+<div class="package-box">
+  <h2 class="h6 mb-3">Packages</h2>
+  {% if packages %}
+    {% for pkg in packages %}
+      <div class="package-row">
+        <code>{{ pkg.number }}</code>
+        <form method="post" action="{% url 'core:package-delete' pkg.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button class="btn btn-ghost btn-sm" type="submit">Remove</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted small">No packages yet.</p>
+  {% endif %}
+  <form method="post" action="{% url 'core:package-add' %}" class="package-add">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <input type="hidden" name="pk" value="{{ object_pk }}">
+    <input class="form-control" name="number" placeholder="Package number" required>
+    <button class="btn btn-accent" type="submit">Add</button>
+  </form>
+</div>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ object_label }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Delete</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="wh-card" style="max-width:640px;">
+  <div class="card-body">
+    <h2 class="page-title">Permanently delete?</h2>
+    <p class="mt-3">Are you sure you want to permanently delete <strong>{{ object_label }}</strong>?</p>
+    <p class="text-muted">{{ warning }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete permanently</button>
+      <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

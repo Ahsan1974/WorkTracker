@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Links — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <h1 class="page-title">Links</h1>
+    <p class="page-sub">JIRA, GitLab, Swagger, UAT, monitoring, and vendor docs.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'knowledge:link-create' %}">+ Link</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search links..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="category">
+        <option value="">All categories</option>
+        {% for value, label in categories %}<option value="{{ value }}" {% if current_filters.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select class="form-select" name="project">
+        <option value="">All projects</option>
+        {% for project in projects %}<option value="{{ project.pk }}" {% if current_filters.project == project.pk|stringformat:"s" %}selected{% endif %}>{{ project.code }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-accent">Filter</button></div>
+  </div>
+</form>
+{% if links %}
+  {% for link in links %}
+    <div class="wh-card mb-2"><div class="card-body d-flex justify-content-between">
+      <div>
+        <a href="{{ link.url }}" target="_blank" rel="noopener"><strong>{% if link.is_favorite %}★ {% endif %}{{ link.title }}</strong></a>
+        <div class="small text-muted">{{ link.get_category_display }} · {{ link.url }}</div>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{{ link.get_absolute_url }}">Details</a>
+    </div></div>
+  {% endfor %}
+  {% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No links found" message="Save the URLs you open every day." action_url="/links/new/" action_label="+ Add Link" icon="link" %}
+{% endif %}
+{% endblock %}

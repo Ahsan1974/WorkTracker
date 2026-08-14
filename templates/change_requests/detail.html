@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ cr.cr_number }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    {% if cr.project %}
+      <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+      <li class="breadcrumb-item"><a href="{{ cr.project.get_absolute_url }}">{{ cr.project.name }}</a></li>
+    {% else %}
+      <li class="breadcrumb-item"><a href="{% url 'change_requests:list' %}">Change Requests</a></li>
+    {% endif %}
+    <li class="breadcrumb-item active">{{ cr.cr_number }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="page-title">{{ cr.title }}</h1>
+    <div class="action-bar mt-2">
+      <code>{{ cr.cr_number }}</code>
+      {{ cr.status|badge_status }}
+      {% if cr.project %}<span class="wh-badge badge-waiting">Milestone · {{ cr.project.code }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="action-bar">
+    <a class="btn btn-ghost" href="{% url 'change_requests:update' cr.pk %}">Edit</a>
+    {% if cr.is_archived %}
+      <form method="post" action="{% url 'change_requests:unarchive' cr.pk %}">{% csrf_token %}<button class="btn btn-ghost">Restore</button></form>
+    {% else %}
+      <form method="post" action="{% url 'change_requests:archive' cr.pk %}">{% csrf_token %}<button class="btn btn-ghost">Archive</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="wh-card mb-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-4"><div class="label-quiet">Logic number</div><p>{{ cr.logic_number|default:"—" }}</p></div>
+          <div class="col-md-8"><div class="label-quiet">Procedure</div><p>{{ cr.procedure|default:"—" }}</p></div>
+        </div>
+        <div class="label-quiet">Tables changed</div>
+        <p>{{ cr.tables_changed|linebreaksbr|default:"—" }}</p>
+        <div class="label-quiet">Important queries</div>
+        {% if cr.important_queries %}
+          <pre class="query-block">{{ cr.important_queries }}</pre>
+        {% else %}
+          <p class="text-muted">No queries saved.</p>
+        {% endif %}
+        <div class="label-quiet">Notes</div>
+        <p class="mb-0">{{ cr.notes|linebreaksbr|default:"—" }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="wh-card">
+      <div class="card-body">
+        {% include "includes/packages.html" with packages=packages kind="cr" object_pk=cr.pk %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

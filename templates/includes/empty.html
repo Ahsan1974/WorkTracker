@@ -1,0 +1,8 @@
+<div class="wh-card empty-state">
+  <i data-lucide="{{ icon|default:'inbox' }}" style="width:36px;height:36px;margin-bottom:8px;"></i>
+  <h3>{{ title }}</h3>
+  <p>{{ message }}</p>
+  {% if action_url %}
+    <a class="btn btn-accent" href="{{ action_url }}">{{ action_label }}</a>
+  {% endif %}
+</div>

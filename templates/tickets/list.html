@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}Tickets — WorkHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="page-title">Tickets</h1>
+    <p class="page-sub">Standalone tickets with your findings.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'tickets:create' %}">Create Ticket</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-5"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Ticket number or title..."></div>
+    <div class="col-md-3">
+      <select class="form-select" name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if current_filters.status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4 action-bar">
+      <button class="btn btn-accent">Filter</button>
+      {% if has_filters %}<a class="btn btn-ghost" href="{% url 'tickets:list' %}">Clear</a>{% endif %}
+    </div>
+  </div>
+</form>
+{% if tickets %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>Ticket</th><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr data-href="{{ ticket.get_absolute_url }}">
+        <td><code>{{ ticket.ticket_number }}</code></td>
+        <td><a class="row-title" href="{{ ticket.get_absolute_url }}">{{ ticket.title }}</a></td>
+        <td>{{ ticket.status|badge_status }}</td>
+        <td class="text-muted">{{ ticket.updated_at|relative_when }}</td>
+        <td>
+          {% url 'tickets:update' ticket.pk as edit_u %}
+          {% url 'tickets:archive' ticket.pk as arch_u %}
+          {% url 'tickets:delete' ticket.pk as del_u %}
+          {% include "includes/row_actions.html" with view_url=ticket.get_absolute_url edit_url=edit_u archive_url=arch_u delete_url=del_u %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No tickets yet" message="Add a ticket number and capture your findings." action_url="/tickets/new/" action_label="+ Add Ticket" icon="ticket" %}
+{% endif %}
+{% endblock %}

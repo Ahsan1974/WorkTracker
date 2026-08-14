@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ project.name }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:list' %}">Projects</a></li>
+    <li class="breadcrumb-item active">{{ project.name }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
+  <div>
+    <h1 class="page-title">{{ project.name }}</h1>
+    <div class="action-bar mt-2">
+      <code>{{ project.code }}</code>
+      {{ project.status|badge_status }}
+      {% if project.is_archived %}<span class="wh-badge badge-closed">Archived · {{ project.days_in_archive }} days</span>{% endif %}
+    </div>
+  </div>
+  <div class="action-bar">
+    <a class="btn btn-ghost" href="{% url 'projects:update' project.pk %}">Edit</a>
+    {% if project.is_archived %}
+      <form method="post" action="{% url 'projects:unarchive' project.pk %}">{% csrf_token %}<button class="btn btn-ghost">Restore</button></form>
+    {% else %}
+      <form method="post" action="{% url 'projects:archive' project.pk %}">{% csrf_token %}<button class="btn btn-ghost">Archive</button></form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="wh-card mb-4">
+      <div class="card-body">
+        <div class="section-head">
+          <h2>Milestone CRs</h2>
+          <a class="btn btn-accent btn-sm" href="{% url 'change_requests:milestone-create' project.pk %}">+ Milestone CR</a>
+        </div>
+        {% for cr in milestone_crs %}
+          <a class="work-row" href="{{ cr.get_absolute_url }}">
+            <div>
+              <strong>{{ cr.cr_number }}</strong>
+              <span>{{ cr.title }}</span>
+            </div>
+            {{ cr.status|badge_status }}
+          </a>
+        {% empty %}
+          <p class="text-muted mb-0">No milestone CRs in this project yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="wh-card">
+      <div class="card-body">
+        <h2 class="h5">Notes</h2>
+        {% if project.notes %}
+          <p class="mb-0">{{ project.notes|linebreaksbr }}</p>
+        {% else %}
+          <p class="text-muted mb-0">No notes.</p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    <div class="wh-card">
+      <div class="card-body">
+        {% include "includes/packages.html" with packages=packages kind="project" object_pk=project.pk %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

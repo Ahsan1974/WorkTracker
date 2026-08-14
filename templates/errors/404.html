@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found — WorkHub{% endblock %}
+{% block content %}
+<div class="wh-card empty-state">
+  <h1 class="page-title">404</h1>
+  <p>That page does not exist. It may have been moved or deleted.</p>
+  <a class="btn btn-accent" href="{% url 'dashboard:home' %}">Back to dashboard</a>
+</div>
+{% endblock %}

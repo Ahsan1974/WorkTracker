@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block title %}{{ note.title }} — WorkHub{% endblock %}
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'knowledge:note-list' %}">Notes</a></li>
+    <li class="breadcrumb-item active">{{ note.title }}</li>
+  </ol>
+</nav>
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="page-title">{% if note.is_pinned %}📌 {% endif %}{{ note.title }}</h1>
+  <div class="d-flex gap-2">
+    <form method="post" action="{% url 'core:favorite-note' note.pk %}">{% csrf_token %}
+      <button class="btn btn-ghost">{% if note.is_favorite %}★{% else %}☆{% endif %}</button>
+    </form>
+    <a class="btn btn-ghost" href="{% url 'knowledge:note-update' note.pk %}">Edit</a>
+    {% if note.is_archived %}
+      <form method="post" action="{% url 'knowledge:note-unarchive' note.pk %}">{% csrf_token %}<button class="btn btn-ghost">Restore</button></form>
+    {% else %}
+      <form method="post" action="{% url 'knowledge:note-archive' note.pk %}">{% csrf_token %}<button class="btn btn-ghost">Archive</button></form>
+    {% endif %}
+  </div>
+</div>
+<div class="wh-card mb-3"><div class="card-body markdown-body">
+  {{ note.content|render_markdown }}
+</div></div>
+<div class="text-muted small">
+  {% if note.project %}Project: <a href="{{ note.project.get_absolute_url }}">{{ note.project }}</a> · {% endif %}
+  {% if note.related_ticket %}Ticket: <a href="{{ note.related_ticket.get_absolute_url }}">{{ note.related_ticket.ticket_number }}</a> · {% endif %}
+  {% if note.related_cr %}CR: <a href="{{ note.related_cr.get_absolute_url }}">{{ note.related_cr.cr_number }}</a>{% endif %}
+</div>
+{% endblock %}

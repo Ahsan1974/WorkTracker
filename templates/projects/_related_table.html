@@ -1,0 +1,11 @@
+{% load workhub %}
+{% if items %}
+{% for item in items %}
+  <div class="d-flex justify-content-between py-2 border-bottom">
+    <a href="{{ item.get_absolute_url }}"><strong>{{ item.ticket_number }}</strong> {{ item.title }}</a>
+    <span>{{ item.priority|badge_priority }} {{ item.status|badge_status }}</span>
+  </div>
+{% endfor %}
+{% else %}
+  <p class="text-muted">{{ empty }}</p>
+{% endif %}
