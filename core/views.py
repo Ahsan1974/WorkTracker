@@ -1,9 +1,18 @@
+from datetime import timedelta
+
 from django.contrib import messages
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views import View
+from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from change_requests.models import ChangeRequest
-from core.models import PackageEntry
+from core.forms import CabNoteForm, ReminderForm
+from core.mixins import LoginRequired, PaginationMixin, SearchFilterMixin
+from core.models import CabNote, PackageEntry, Reminder
+from core.views_mixins import WorkHubFormMixin
 from knowledge.models import Command
 from projects.models import Project
 from tickets.models import Ticket
@@ -67,3 +76,165 @@ class PackageDeleteView(View):
         entry.delete()
         messages.success(request, f"Package {number} removed.")
         return redirect(next_url)
+
+
+class ReminderListView(LoginRequired, SearchFilterMixin, PaginationMixin, ListView):
+    model = Reminder
+    template_name = "core/alert_list.html"
+    context_object_name = "reminders"
+    search_fields = ["title", "notes"]
+    default_sort = "updated"
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if self.request.GET.get("show") != "done":
+            qs = qs.filter(is_done=False)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["upcoming"] = Reminder.objects.filter(is_done=False, remind_at__gte=timezone.now()).order_by("remind_at")[:8]
+        context["show_done"] = self.request.GET.get("show") == "done"
+        return context
+
+
+class ReminderCreateView(LoginRequired, WorkHubFormMixin, CreateView):
+    model = Reminder
+    form_class = ReminderForm
+    template_name = "core/alert_form.html"
+    success_url = reverse_lazy("core:alert-list")
+    success_message = "Alert saved. Keep workhub open to receive the notification."
+    entity_type = "reminder"
+    activity_action = "created"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "New alert"
+        return context
+
+
+class ReminderUpdateView(LoginRequired, WorkHubFormMixin, UpdateView):
+    model = Reminder
+    form_class = ReminderForm
+    template_name = "core/alert_form.html"
+    success_url = reverse_lazy("core:alert-list")
+    success_message = "Alert updated."
+    entity_type = "reminder"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit alert"
+        return context
+
+
+class ReminderDeleteView(LoginRequired, DeleteView):
+    model = Reminder
+    template_name = "includes/confirm_delete.html"
+    success_url = reverse_lazy("core:alert-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["object_label"] = self.object.title
+        context["warning"] = "This alert will be removed."
+        context["cancel_url"] = reverse_lazy("core:alert-list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Alert deleted.")
+        return super().form_valid(form)
+
+
+class ReminderCompleteView(LoginRequired, View):
+    def post(self, request, pk):
+        reminder = get_object_or_404(Reminder, pk=pk)
+        reminder.is_done = True
+        reminder.save(update_fields=["is_done", "updated_at"])
+        messages.success(request, "Alert marked done.")
+        return redirect(request.POST.get("next") or "core:alert-list")
+
+
+def upcoming_alerts_json(request):
+    now = timezone.now()
+    window_end = now + timedelta(hours=24)
+    rows = Reminder.objects.filter(is_done=False, remind_at__lte=window_end).order_by("remind_at")[:40]
+    payload = []
+    for item in rows:
+        payload.append(
+            {
+                "id": item.pk,
+                "title": item.title,
+                "notes": item.notes,
+                "remind_at": item.remind_at.isoformat(),
+                "notify_at": item.notify_at.isoformat(),
+                "notify_minutes_before": item.notify_minutes_before,
+                "url": "/alerts/",
+            }
+        )
+    return JsonResponse({"reminders": payload})
+
+
+class ReminderNotifiedView(LoginRequired, View):
+    def post(self, request, pk):
+        reminder = get_object_or_404(Reminder, pk=pk)
+        if not reminder.notified_at:
+            reminder.notified_at = timezone.now()
+            reminder.save(update_fields=["notified_at", "updated_at"])
+        return JsonResponse({"ok": True})
+
+
+class CabNoteListView(LoginRequired, SearchFilterMixin, PaginationMixin, ListView):
+    model = CabNote
+    template_name = "core/cab_list.html"
+    context_object_name = "notes"
+    search_fields = ["title", "notes"]
+    default_sort = "updated"
+
+
+class CabNoteDetailView(LoginRequired, DetailView):
+    model = CabNote
+    template_name = "core/cab_detail.html"
+    context_object_name = "note"
+
+
+class CabNoteCreateView(LoginRequired, WorkHubFormMixin, CreateView):
+    model = CabNote
+    form_class = CabNoteForm
+    template_name = "core/cab_form.html"
+    success_message = "CAB note saved."
+    entity_type = "cab"
+    activity_action = "created"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "New CAB note"
+        return context
+
+
+class CabNoteUpdateView(LoginRequired, WorkHubFormMixin, UpdateView):
+    model = CabNote
+    form_class = CabNoteForm
+    template_name = "core/cab_form.html"
+    success_message = "CAB note updated."
+    entity_type = "cab"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit CAB note"
+        return context
+
+
+class CabNoteDeleteView(LoginRequired, DeleteView):
+    model = CabNote
+    template_name = "includes/confirm_delete.html"
+    success_url = reverse_lazy("core:cab-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["object_label"] = self.object.title
+        context["warning"] = "This CAB note will be permanently deleted."
+        context["cancel_url"] = self.object.get_absolute_url()
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "CAB note deleted.")
+        return super().form_valid(form)

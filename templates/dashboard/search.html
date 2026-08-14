@@ -13,6 +13,8 @@
   {% include "dashboard/_search_group.html" with title="Change Requests" items=results.change_requests %}
   {% include "dashboard/_search_group.html" with title="Commands" items=results.commands %}
   {% include "dashboard/_search_group.html" with title="Tasks" items=results.tasks %}
+  {% include "dashboard/_search_group.html" with title="Alerts" items=results.alerts %}
+  {% include "dashboard/_search_group.html" with title="CAB Details" items=results.cab %}
   {% if total == 0 %}
     {% include "includes/empty.html" with title="No matches" message="Try a ticket number or CR number." %}
   {% endif %}

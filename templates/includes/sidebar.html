@@ -1,8 +1,9 @@
+{% load static %}
 <aside class="sidebar">
-  <div class="brand">
-    <span class="brand-mark"><i data-lucide="hexagon"></i></span>
-    <span class="brand-text">WorkHub</span>
-  </div>
+  <a class="brand" href="{% url 'dashboard:home' %}">
+    <img class="brand-logo" src="{% static 'img/favicon.png' %}" alt="">
+    <span class="brand-text">workhub</span>
+  </a>
   <nav>
     <div class="nav-group">Work</div>
     <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
@@ -19,6 +20,12 @@
     </a>
     <a href="{% url 'tasks:list' %}" class="{% if '/tasks/' in request.path %}active{% endif %}">
       <i data-lucide="check-square"></i><span class="nav-label">Tasks</span>
+    </a>
+    <a href="{% url 'core:cab-list' %}" class="{% if '/cab/' in request.path %}active{% endif %}">
+      <i data-lucide="clipboard-list"></i><span class="nav-label">CAB Details</span>
+    </a>
+    <a href="{% url 'core:alert-list' %}" class="{% if '/alerts/' in request.path %}active{% endif %}">
+      <i data-lucide="bell"></i><span class="nav-label">Alerts</span>
     </a>
     <div class="nav-group">Library</div>
     <a href="{% url 'knowledge:command-list' %}" class="{% if '/commands/' in request.path %}active{% endif %}">

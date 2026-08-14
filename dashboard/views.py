@@ -6,7 +6,7 @@ from shutil import copy2
 from tempfile import NamedTemporaryFile
 
 from django.conf import settings
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import FileResponse
 from django.shortcuts import render
 from django.utils import timezone
@@ -14,6 +14,7 @@ from django.views.generic import TemplateView
 
 from activity.models import Activity, RecentView
 from change_requests.models import ChangeRequest
+from core.models import CabNote, Reminder
 from knowledge.models import Command
 from projects.models import Project
 from tasks.models import Task
@@ -26,13 +27,6 @@ class DashboardView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         now = timezone.localtime()
-        hour = now.hour
-        if hour < 12:
-            greeting = "Good morning"
-        elif hour < 17:
-            greeting = "Good afternoon"
-        else:
-            greeting = "Good evening"
 
         tickets = Ticket.objects.filter(is_archived=False)
         standalone_crs = ChangeRequest.objects.filter(is_archived=False, project__isnull=True)
@@ -45,13 +39,30 @@ class DashboardView(TemplateView):
             ChangeRequest.Status.TESTING,
         ]
         today = timezone.localdate()
+        week_ago = today - timedelta(days=6)
+
+        ticket_status = {row["status"]: row["n"] for row in tickets.values("status").annotate(n=Count("id"))}
+        trend_labels = []
+        trend_tickets = []
+        trend_crs = []
+        trend_tasks = []
+        for offset in range(6, -1, -1):
+            day = today - timedelta(days=offset)
+            trend_labels.append(day.strftime("%a"))
+            trend_tickets.append(tickets.filter(created_at__date=day).count())
+            trend_crs.append(standalone_crs.filter(created_at__date=day).count())
+            trend_tasks.append(Task.objects.filter(created_at__date=day).count())
+
+        resolved_tickets = tickets.filter(status__in=[Ticket.Status.RESOLVED, Ticket.Status.CLOSED]).count()
+        open_ticket_count = tickets.filter(status__in=open_ticket_statuses).count()
+        total_tickets = tickets.count() or 1
 
         context.update(
             {
-                "greeting": greeting,
+                "greeting": "Hi Ahsan",
                 "stats": {
                     "active_projects": projects.exclude(status=Project.Status.COMPLETED).count(),
-                    "open_tickets": tickets.filter(status__in=open_ticket_statuses).count(),
+                    "open_tickets": open_ticket_count,
                     "open_crs": standalone_crs.filter(status__in=open_cr_statuses).count(),
                     "milestone_crs": milestone_crs.count(),
                     "tasks_due_soon": Task.objects.open()
@@ -59,6 +70,30 @@ class DashboardView(TemplateView):
                     .count(),
                     "overdue_tasks": Task.objects.overdue().count(),
                     "commands": Command.objects.filter(is_archived=False).count(),
+                    "alerts": Reminder.objects.filter(is_done=False, remind_at__gte=now).count(),
+                    "cab_notes": CabNote.objects.count(),
+                    "done_this_week": Task.objects.filter(status=Task.Status.DONE, updated_at__date__gte=week_ago).count(),
+                    "ticket_close_rate": round(100 * resolved_tickets / total_tickets),
+                },
+                "chart_data": {
+                    "trend_labels": trend_labels,
+                    "trend_tickets": trend_tickets,
+                    "trend_crs": trend_crs,
+                    "trend_tasks": trend_tasks,
+                    "ticket_labels": ["Open", "In progress", "Resolved", "Closed"],
+                    "ticket_values": [
+                        ticket_status.get(Ticket.Status.OPEN, 0),
+                        ticket_status.get(Ticket.Status.IN_PROGRESS, 0),
+                        ticket_status.get(Ticket.Status.RESOLVED, 0),
+                        ticket_status.get(Ticket.Status.CLOSED, 0),
+                    ],
+                    "task_labels": ["Overdue", "Today", "Upcoming", "Done this week"],
+                    "task_values": [
+                        Task.objects.overdue().count(),
+                        Task.objects.due_today().count(),
+                        Task.objects.upcoming().count(),
+                        Task.objects.filter(status=Task.Status.DONE, updated_at__date__gte=week_ago).count(),
+                    ],
                 },
                 "open_tickets": tickets.filter(status__in=open_ticket_statuses).order_by("-updated_at")[:8],
                 "open_crs": standalone_crs.filter(status__in=open_cr_statuses).order_by("-updated_at")[:8],
@@ -66,6 +101,8 @@ class DashboardView(TemplateView):
                 "overdue_tasks": Task.objects.overdue()[:6],
                 "upcoming_tasks": Task.objects.upcoming()[:6],
                 "recent_projects": projects.order_by("-updated_at")[:6],
+                "upcoming_alerts": Reminder.objects.filter(is_done=False, remind_at__gte=now).order_by("remind_at")[:5],
+                "recent_cab": CabNote.objects.all()[:4],
                 "activity_items": Activity.objects.all()[:10],
                 "recent_views": RecentView.objects.all()[:8],
             }
@@ -96,6 +133,8 @@ def global_search(request):
             Q(title__icontains=q) | Q(command__icontains=q) | Q(description__icontains=q)
         ).distinct()[:12]
         results["tasks"] = Task.objects.filter(Q(title__icontains=q) | Q(description__icontains=q)).distinct()[:12]
+        results["alerts"] = Reminder.objects.filter(Q(title__icontains=q) | Q(notes__icontains=q)).distinct()[:12]
+        results["cab"] = CabNote.objects.filter(Q(title__icontains=q) | Q(notes__icontains=q)).distinct()[:12]
         total = sum(len(v) for v in results.values())
     return render(request, "dashboard/search.html", {"q": q, "results": results, "total": total})
 

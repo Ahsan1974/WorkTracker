@@ -1,7 +1,63 @@
 {% extends "base.html" %}
 {% load workhub %}
-{% block title %}Dashboard — WorkHub{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const dataEl = document.getElementById("chart-data");
+  if (!dataEl || !window.Chart) return;
+  const data = JSON.parse(dataEl.textContent);
+  const styles = getComputedStyle(document.documentElement);
+  const accent = styles.getPropertyValue("--accent").trim() || "#e8b86d";
+  const muted = styles.getPropertyValue("--text-muted").trim() || "#a39eae";
+  const grid = styles.getPropertyValue("--border").trim() || "#2a2a38";
+  const text = styles.getPropertyValue("--text").trim() || "#f4f1ea";
+  Chart.defaults.color = muted;
+  Chart.defaults.borderColor = grid;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+
+  const trend = document.getElementById("chart-trend");
+  if (trend) {
+    new Chart(trend, {
+      type: "line",
+      data: {
+        labels: data.trend_labels,
+        datasets: [
+          { label: "Tickets", data: data.trend_tickets, borderColor: accent, backgroundColor: "transparent", tension: 0.35, borderWidth: 2 },
+          { label: "CRs", data: data.trend_crs, borderColor: "#60a5fa", backgroundColor: "transparent", tension: 0.35, borderWidth: 2 },
+          { label: "Tasks", data: data.trend_tasks, borderColor: "#34d399", backgroundColor: "transparent", tension: 0.35, borderWidth: 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 10 } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+  const tickets = document.getElementById("chart-tickets");
+  if (tickets) {
+    new Chart(tickets, {
+      type: "doughnut",
+      data: {
+        labels: data.ticket_labels,
+        datasets: [{ data: data.ticket_values, backgroundColor: [accent, "#60a5fa", "#34d399", "#78716c"], borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, color: text } } } }
+    });
+  }
+  const tasks = document.getElementById("chart-tasks");
+  if (tasks) {
+    new Chart(tasks, {
+      type: "bar",
+      data: {
+        labels: data.task_labels,
+        datasets: [{ data: data.task_values, backgroundColor: [ "#dc2626", accent, "#60a5fa", "#34d399" ], borderWidth: 0, borderRadius: 8 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+  }
+})();
+</script>
+{% endblock %}
 {% block content %}
+{{ chart_data|json_script:"chart-data" }}
 <div class="dash-hero">
   <div>
     <p class="eyebrow">Personal workbench</p>
@@ -27,16 +83,75 @@
     <span class="stat-label">Overdue tasks</span>
     <span class="stat-value">{{ stats.overdue_tasks }}</span>
   </a>
+  <a class="stat-tile" href="{% url 'core:alert-list' %}">
+    <span class="stat-label">Upcoming alerts</span>
+    <span class="stat-value">{{ stats.alerts }}</span>
+  </a>
+  <a class="stat-tile" href="{% url 'core:cab-list' %}">
+    <span class="stat-label">CAB notes</span>
+    <span class="stat-value">{{ stats.cab_notes }}</span>
+  </a>
+  <a class="stat-tile" href="{% url 'tasks:list' %}">
+    <span class="stat-label">Done this week</span>
+    <span class="stat-value">{{ stats.done_this_week }}</span>
+  </a>
+  <a class="stat-tile" href="{% url 'tickets:list' %}">
+    <span class="stat-label">Ticket close rate</span>
+    <span class="stat-value">{{ stats.ticket_close_rate }}%</span>
+  </a>
 </div>
 
-<div class="row g-4 mt-1">
-  <div class="col-lg-7">
-    <section class="wh-card mb-4">
-      <div class="card-body">
-        <div class="section-head">
-          <h2>Open tickets</h2>
-          <a href="{% url 'tickets:list' %}">View all</a>
-        </div>
+<div class="dash-panels mt-4">
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Work this week</h2>
+      </div>
+      <div class="chart-frame"><canvas id="chart-trend"></canvas></div>
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Ticket mix</h2>
+      </div>
+      <div class="chart-frame"><canvas id="chart-tickets"></canvas></div>
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Task load</h2>
+      </div>
+      <div class="chart-frame"><canvas id="chart-tasks"></canvas></div>
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Upcoming alerts</h2>
+        <a href="{% url 'core:alert-list' %}">View all</a>
+      </div>
+      {% for item in upcoming_alerts %}
+        <a class="work-row" href="{% url 'core:alert-update' item.pk %}">
+          <span>{{ item.title }}</span>
+          <span class="text-muted small">{{ item.remind_at|date:"D H:i" }}</span>
+        </a>
+      {% empty %}
+        <p class="text-muted mb-0">No upcoming alerts. <a href="{% url 'core:alert-create' %}">Add one</a>.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="dash-panels mt-4">
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Open tickets</h2>
+        <a href="{% url 'tickets:list' %}">View all</a>
+      </div>
+      <div class="panel-fill">
         {% for ticket in open_tickets %}
           <a class="work-row" href="{{ ticket.get_absolute_url }}">
             <div>
@@ -49,34 +164,15 @@
           <p class="text-muted mb-0">No open tickets.</p>
         {% endfor %}
       </div>
-    </section>
-    <section class="wh-card">
-      <div class="card-body">
-        <div class="section-head">
-          <h2>Standalone CRs</h2>
-          <a href="{% url 'change_requests:list' %}">View all</a>
-        </div>
-        {% for cr in open_crs %}
-          <a class="work-row" href="{{ cr.get_absolute_url }}">
-            <div>
-              <strong>{{ cr.cr_number }}</strong>
-              <span>{{ cr.title }}</span>
-            </div>
-            {{ cr.status|badge_status }}
-          </a>
-        {% empty %}
-          <p class="text-muted mb-0">No open change requests.</p>
-        {% endfor %}
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Tasks</h2>
+        <a href="{% url 'tasks:list' %}">View all</a>
       </div>
-    </section>
-  </div>
-  <div class="col-lg-5">
-    <section class="wh-card mb-4">
-      <div class="card-body">
-        <div class="section-head">
-          <h2>Tasks</h2>
-          <a href="{% url 'tasks:list' %}">View all</a>
-        </div>
+      <div class="panel-fill">
         {% for task in overdue_tasks %}
           <a class="work-row" href="{{ task.get_absolute_url }}">
             <span>{{ task.title }}</span>
@@ -99,13 +195,36 @@
           <p class="text-muted mb-0">No tasks due.</p>
         {% endif %}
       </div>
-    </section>
-    <section class="wh-card">
-      <div class="card-body">
-        <div class="section-head">
-          <h2>Projects</h2>
-          <a href="{% url 'projects:list' %}">View all</a>
-        </div>
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Standalone CRs</h2>
+        <a href="{% url 'change_requests:list' %}">View all</a>
+      </div>
+      <div class="panel-fill">
+        {% for cr in open_crs %}
+          <a class="work-row" href="{{ cr.get_absolute_url }}">
+            <div>
+              <strong>{{ cr.cr_number }}</strong>
+              <span>{{ cr.title }}</span>
+            </div>
+            {{ cr.status|badge_status }}
+          </a>
+        {% empty %}
+          <p class="text-muted mb-0">No open change requests.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  <section class="wh-card dash-panel">
+    <div class="card-body">
+      <div class="section-head">
+        <h2>Projects</h2>
+        <a href="{% url 'projects:list' %}">View all</a>
+      </div>
+      <div class="panel-fill">
         {% for project in recent_projects %}
           <a class="work-row" href="{{ project.get_absolute_url }}">
             <span>{{ project.name }}</span>
@@ -115,7 +234,7 @@
           <p class="text-muted mb-0">No projects yet.</p>
         {% endfor %}
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </div>
 {% endblock %}

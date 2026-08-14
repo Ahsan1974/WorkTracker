@@ -115,4 +115,74 @@
       window.location.href = row.getAttribute("data-href");
     });
   });
+
+  function csrfToken() {
+    const match = document.cookie.match(/csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  async function requestNotifications() {
+    if (!("Notification" in window)) {
+      showToast("This browser does not support notifications.");
+      return false;
+    }
+    if (Notification.permission === "granted") return true;
+    const result = await Notification.requestPermission();
+    if (result === "granted") {
+      showToast("Notifications enabled. Keep workhub open for reminders.");
+      return true;
+    }
+    showToast("Notifications were blocked. Enable them in the browser settings.");
+    return false;
+  }
+
+  document.getElementById("enable-notifications")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    requestNotifications();
+  });
+
+  const firedKey = "workhub-fired-alerts";
+  function firedMap() {
+    try {
+      return JSON.parse(localStorage.getItem(firedKey) || "{}");
+    } catch (err) {
+      return {};
+    }
+  }
+
+  async function pollAlerts() {
+    try {
+      const response = await fetch("/alerts/upcoming.json", { credentials: "same-origin" });
+      if (!response.ok) return;
+      const payload = await response.json();
+      const now = Date.now();
+      const fired = firedMap();
+      (payload.reminders || []).forEach((item) => {
+        const notifyAt = new Date(item.notify_at).getTime();
+        const remindAt = new Date(item.remind_at).getTime();
+        if (now < notifyAt || now > remindAt + 2 * 60 * 1000 || fired[item.id]) return;
+        fired[item.id] = true;
+        localStorage.setItem(firedKey, JSON.stringify(fired));
+        const body = item.notes || `Starts at ${new Date(item.remind_at).toLocaleString()}`;
+        showToast(`${item.title} — ${item.notify_minutes_before} min`);
+        if ("Notification" in window && Notification.permission === "granted") {
+          const note = new Notification(item.title, { body, icon: "/static/img/favicon.png" });
+          note.onclick = () => {
+            window.focus();
+            window.location.href = item.url || "/alerts/";
+          };
+        }
+        fetch(`/alerts/${item.id}/notified/`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-CSRFToken": csrfToken() },
+        });
+      });
+    } catch (err) {
+      /* ignore network blips */
+    }
+  }
+
+  pollAlerts();
+  setInterval(pollAlerts, 30000);
 })();

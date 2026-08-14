@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Alerts</h1>
+    <p class="page-sub">Set a time. Keep this tab open and you’ll get a notification 15–20 minutes before.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'core:alert-create' %}">New alert</a>
+</div>
+<div class="chip-row mb-3">
+  <a class="chip {% if not show_done %}active{% endif %}" href="{% url 'core:alert-list' %}">Upcoming</a>
+  <a class="chip {% if show_done %}active{% endif %}" href="?show=done">Done</a>
+</div>
+{% if reminders %}
+<div class="wh-card table-wrap mobile-cards">
+  <table class="wh-table">
+    <thead><tr><th>Alert</th><th>When</th><th>Notify</th><th></th></tr></thead>
+    <tbody>
+      {% for item in reminders %}
+      <tr>
+        <td>
+          <a class="row-title" href="{% url 'core:alert-update' item.pk %}">{{ item.title }}</a>
+          {% if item.notes %}<div class="text-muted small">{{ item.notes|truncatechars:80 }}</div>{% endif %}
+        </td>
+        <td>{{ item.remind_at|date:"D d M Y, H:i" }}</td>
+        <td class="text-muted">{{ item.notify_minutes_before }} min before</td>
+        <td class="action-bar">
+          {% if not item.is_done %}
+          <form method="post" action="{% url 'core:alert-complete' item.pk %}">{% csrf_token %}
+            <button class="btn btn-ghost btn-sm">Done</button>
+          </form>
+          {% endif %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'core:alert-update' item.pk %}">Edit</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'core:alert-delete' item.pk %}">Delete</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No alerts" message="Add a meeting or reminder. You’ll get a browser ping before it starts." action_url="/alerts/new/" action_label="+ Add alert" icon="bell" %}
+{% endif %}
+{% endblock %}

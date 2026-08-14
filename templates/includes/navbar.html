@@ -7,4 +7,26 @@
     <input id="global-search" class="form-control" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search tickets, CRs, commands..." autocomplete="off">
   </form>
   <span class="kbd d-none d-md-inline">Ctrl K</span>
+  <div class="dropdown alert-bell">
+    <button class="btn btn-ghost btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-label="Alerts">
+      <i data-lucide="bell"></i>
+      {% if upcoming_alert_count %}
+        <span class="alert-count">{{ upcoming_alert_count }}</span>
+      {% endif %}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end alert-menu">
+      <div class="px-3 py-2 small text-muted">Upcoming alerts</div>
+      {% for item in next_alerts %}
+        <a class="dropdown-item" href="{% url 'core:alert-update' item.pk %}">
+          <strong>{{ item.title }}</strong>
+          <div class="small text-muted">{{ item.remind_at|date:"D d M, H:i" }}</div>
+        </a>
+      {% empty %}
+        <div class="px-3 py-2 text-muted small">Nothing scheduled.</div>
+      {% endfor %}
+      <div class="dropdown-divider"></div>
+      <a class="dropdown-item" href="{% url 'core:alert-create' %}">New alert</a>
+      <button class="dropdown-item" type="button" id="enable-notifications">Enable browser notifications</button>
+    </div>
+  </div>
 </header>

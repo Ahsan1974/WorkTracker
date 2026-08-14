@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load workhub %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">CAB Details</h1>
+    <p class="page-sub">Notes only — CAB decisions, attendees, and follow-ups in one place.</p>
+  </div>
+  <a class="btn btn-accent" href="{% url 'core:cab-create' %}">New note</a>
+</div>
+<form class="wh-card p-3 mb-3" method="get">
+  <div class="row g-2">
+    <div class="col-md-9"><input class="form-control" name="q" value="{{ current_filters.q }}" placeholder="Search CAB notes..."></div>
+    <div class="col-md-3 action-bar"><button class="btn btn-accent">Filter</button></div>
+  </div>
+</form>
+{% if notes %}
+<div class="cab-grid">
+  {% for note in notes %}
+  <a class="wh-card cab-card" href="{{ note.get_absolute_url }}">
+    <h2>{{ note.title }}</h2>
+    <p>{{ note.notes|truncatechars:160 }}</p>
+    <span class="text-muted small">{{ note.updated_at|relative_when }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty.html" with title="No CAB notes" message="Capture CAB details as notes — nothing else lives here." action_url="/cab/new/" action_label="+ Add CAB note" icon="clipboard-list" %}
+{% endif %}
+{% endblock %}

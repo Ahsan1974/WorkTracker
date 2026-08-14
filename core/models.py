@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -87,3 +89,41 @@ class PackageEntry(TimeStampedModel):
 
     def __str__(self):
         return self.number
+
+
+class Reminder(TimeStampedModel):
+    title = models.CharField(max_length=200)
+    notes = models.TextField(blank=True)
+    remind_at = models.DateTimeField(db_index=True)
+    notify_minutes_before = models.PositiveSmallIntegerField(default=15)
+    is_done = models.BooleanField(default=False, db_index=True)
+    notified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["remind_at"]
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("core:alert-list")
+
+    @property
+    def notify_at(self):
+        return self.remind_at - timedelta(minutes=self.notify_minutes_before)
+
+
+class CabNote(TimeStampedModel):
+    title = models.CharField(max_length=200)
+    notes = models.TextField()
+
+    class Meta:
+        ordering = ["-updated_at"]
+        verbose_name = "CAB note"
+        verbose_name_plural = "CAB notes"
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse("core:cab-detail", kwargs={"pk": self.pk})

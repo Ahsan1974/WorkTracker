@@ -109,3 +109,36 @@ class WorkflowTests(TestCase):
     def test_command_categories_only_sql_and_cmd(self):
         labels = [label for _, label in Command.Category.choices]
         self.assertEqual(labels, ["SQL", "Command Prompt"])
+
+    def test_dashboard_greeting_and_title(self):
+        response = self.client.get("/")
+        self.assertContains(response, "Hi Ahsan")
+        self.assertContains(response, "<title>workhub</title>", html=False)
+        self.assertContains(response, "CAB notes")
+        self.assertContains(response, "Upcoming alerts")
+
+    def test_cab_note_create(self):
+        response = self.client.post(
+            reverse("core:cab-create"),
+            {"title": "Friday CAB", "notes": "Approved CR-221 with rollback plan."},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(reverse("core:cab-list")), "Friday CAB")
+
+    def test_alert_create_and_upcoming_json(self):
+        from django.utils import timezone
+        from datetime import timedelta
+
+        when = timezone.now() + timedelta(hours=2)
+        response = self.client.post(
+            reverse("core:alert-create"),
+            {
+                "title": "Standup",
+                "remind_at": when.strftime("%Y-%m-%dT%H:%M"),
+                "notify_minutes_before": 15,
+                "notes": "Daily",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        payload = self.client.get(reverse("core:alert-upcoming")).json()
+        self.assertEqual(payload["reminders"][0]["title"], "Standup")
