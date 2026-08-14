@@ -1,7 +1,7 @@
 from django import forms
 
 from core.mixins import BootstrapFormMixin
-from core.models import CabNote, Reminder
+from core.models import CabNote, LoginCredential, Reminder
 
 
 class ReminderForm(BootstrapFormMixin, forms.ModelForm):
@@ -35,3 +35,42 @@ class CabNoteForm(BootstrapFormMixin, forms.ModelForm):
         widgets = {
             "notes": forms.Textarea(attrs={"rows": 10, "placeholder": "CAB notes, decisions, attendees, outcomes…"}),
         }
+
+
+class LoginCredentialForm(BootstrapFormMixin, forms.ModelForm):
+    password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password", "placeholder": "System password"}),
+    )
+
+    class Meta:
+        model = LoginCredential
+        fields = ["system_name", "username", "url", "notes"]
+        widgets = {
+            "system_name": forms.TextInput(attrs={"placeholder": "VPN, Jira, Oracle, email…"}),
+            "username": forms.TextInput(attrs={"autocomplete": "off"}),
+            "url": forms.URLInput(attrs={"placeholder": "https://…"}),
+            "notes": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional notes"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields["password"].help_text = "Leave blank to keep the current password."
+        else:
+            self.fields["password"].required = True
+
+    def clean_password(self):
+        value = self.cleaned_data.get("password")
+        if not self.instance.pk and not value:
+            raise forms.ValidationError("Enter the password for this system.")
+        return value
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        raw = self.cleaned_data.get("password")
+        if raw:
+            obj.set_secret(raw)
+        if commit:
+            obj.save()
+        return obj

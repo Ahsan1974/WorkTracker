@@ -127,3 +127,35 @@ class CabNote(TimeStampedModel):
 
     def get_absolute_url(self):
         return reverse("core:cab-detail", kwargs={"pk": self.pk})
+
+
+class LoginCredential(TimeStampedModel):
+    system_name = models.CharField(max_length=200)
+    username = models.CharField(max_length=200)
+    password_signed = models.TextField()
+    url = models.URLField(blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["system_name"]
+        verbose_name = "Login credential"
+        verbose_name_plural = "Login credentials"
+
+    def __str__(self):
+        return self.system_name
+
+    def get_absolute_url(self):
+        return reverse("core:credential-list")
+
+    def set_secret(self, raw_password):
+        from django.core import signing
+
+        self.password_signed = signing.dumps(raw_password, salt="workhub-login-credentials")
+
+    def get_secret(self):
+        from django.core import signing
+
+        try:
+            return signing.loads(self.password_signed, salt="workhub-login-credentials")
+        except signing.BadSignature:
+            return ""

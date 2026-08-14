@@ -169,3 +169,9 @@ LOGOUT_REDIRECT_URL = "login"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MESSAGE_STORAGE = "django.contrib.messages.storage.session.SessionStorage"
+
+CREDENTIALS_VAULT_PASSWORD = os.getenv("CREDENTIALS_VAULT_PASSWORD", "")
+CREDENTIALS_VAULT_PASSWORD_SHA256 = os.getenv(
+    "CREDENTIALS_VAULT_PASSWORD_SHA256",
+    "d6be60610164e54066b38fc5a246b56bc2743db65598e9aacd417d0496a8f46a",
+)

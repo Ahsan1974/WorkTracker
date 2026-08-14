@@ -1,7 +1,8 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from change_requests.models import ChangeRequest
+from core.models import LoginCredential
 from knowledge.models import Command
 from projects.models import Project
 from tickets.models import Ticket
@@ -142,3 +143,27 @@ class WorkflowTests(TestCase):
         self.assertEqual(response.status_code, 302)
         payload = self.client.get(reverse("core:alert-upcoming")).json()
         self.assertEqual(payload["reminders"][0]["title"], "Standup")
+
+    def test_credentials_locked_without_vault(self):
+        response = self.client.get(reverse("core:credential-list"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/credentials/unlock/", response.url)
+
+    @override_settings(CREDENTIALS_VAULT_PASSWORD="test-vault")
+    def test_credentials_unlock_and_save(self):
+        wrong = self.client.post(reverse("core:credential-unlock"), {"password": "nope"})
+        self.assertEqual(wrong.status_code, 200)
+        self.assertContains(wrong, "Wrong password")
+        unlocked = self.client.post(reverse("core:credential-unlock"), {"password": "test-vault"})
+        self.assertEqual(unlocked.status_code, 302)
+        created = self.client.post(
+            reverse("core:credential-create"),
+            {"system_name": "Office VPN", "username": "ahsan", "password": "office-secret"},
+        )
+        self.assertEqual(created.status_code, 302)
+        item = LoginCredential.objects.get(system_name="Office VPN")
+        self.assertEqual(item.username, "ahsan")
+        self.assertEqual(item.get_secret(), "office-secret")
+        listing = self.client.get(reverse("core:credential-list"))
+        self.assertContains(listing, "Office VPN")
+        self.assertContains(listing, "ahsan")

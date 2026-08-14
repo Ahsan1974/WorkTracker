@@ -748,4 +748,11 @@ html[data-theme="dark"] { color-scheme: dark; }
 @media (max-width: 768px) {
   .cab-grid { grid-template-columns: 1fr; }
 }
+.vault-wrap {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+}
+.vault-card { width: min(440px, 100%); }
+.secret-mask { letter-spacing: 0.12em; }
 

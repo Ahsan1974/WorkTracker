@@ -185,4 +185,38 @@
 
   pollAlerts();
   setInterval(pollAlerts, 30000);
+
+  document.querySelectorAll(".toggle-secret").forEach((button) => {
+    button.addEventListener("click", () => {
+      const cell = button.closest("td");
+      const mask = cell?.querySelector(".secret-mask");
+      if (!mask) return;
+      const shown = button.getAttribute("data-open") === "1";
+      if (shown) {
+        mask.textContent = "••••••••";
+        button.textContent = "Show";
+        button.setAttribute("data-open", "0");
+      } else {
+        mask.textContent = button.getAttribute("data-secret") || "";
+        button.textContent = "Hide";
+        button.setAttribute("data-open", "1");
+      }
+    });
+  });
+
+  document.querySelectorAll(".copy-secret").forEach((button) => {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.getAttribute("data-copy") || "");
+        const original = button.textContent;
+        button.textContent = "Copied";
+        showToast("Copied.");
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1200);
+      } catch (err) {
+        showToast("Could not copy.");
+      }
+    });
+  });
 })();

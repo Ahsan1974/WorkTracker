@@ -20,4 +20,10 @@ urlpatterns = [
     path("cab/<int:pk>/", views.CabNoteDetailView.as_view(), name="cab-detail"),
     path("cab/<int:pk>/edit/", views.CabNoteUpdateView.as_view(), name="cab-update"),
     path("cab/<int:pk>/delete/", views.CabNoteDeleteView.as_view(), name="cab-delete"),
+    path("credentials/unlock/", views.CredentialUnlockView.as_view(), name="credential-unlock"),
+    path("credentials/lock/", views.CredentialLockView.as_view(), name="credential-lock"),
+    path("credentials/", views.CredentialListView.as_view(), name="credential-list"),
+    path("credentials/new/", views.CredentialCreateView.as_view(), name="credential-create"),
+    path("credentials/<int:pk>/edit/", views.CredentialUpdateView.as_view(), name="credential-update"),
+    path("credentials/<int:pk>/delete/", views.CredentialDeleteView.as_view(), name="credential-delete"),
 ]

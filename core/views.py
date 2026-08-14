@@ -3,15 +3,16 @@ from datetime import timedelta
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.views import View
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from change_requests.models import ChangeRequest
-from core.forms import CabNoteForm, ReminderForm
+from core.forms import CabNoteForm, LoginCredentialForm, ReminderForm
 from core.mixins import LoginRequired, PaginationMixin, SearchFilterMixin
-from core.models import CabNote, PackageEntry, Reminder
+from core.models import CabNote, LoginCredential, PackageEntry, Reminder
+from core.vault import VaultRequiredMixin, check_vault_password, lock_vault, unlock_vault, vault_is_unlocked
 from core.views_mixins import WorkHubFormMixin
 from knowledge.models import Command
 from projects.models import Project
@@ -237,4 +238,95 @@ class CabNoteDeleteView(LoginRequired, DeleteView):
 
     def form_valid(self, form):
         messages.success(self.request, "CAB note deleted.")
+        return super().form_valid(form)
+
+
+def _safe_credential_next(value):
+    if value and value.startswith("/credentials"):
+        return value
+    return reverse("core:credential-list")
+
+
+class CredentialUnlockView(View):
+    def get(self, request):
+        if vault_is_unlocked(request):
+            return redirect(_safe_credential_next(request.GET.get("next")))
+        return render(
+            request,
+            "core/credential_unlock.html",
+            {"next_url": request.GET.get("next", "")},
+        )
+
+    def post(self, request):
+        next_url = _safe_credential_next(request.POST.get("next") or request.GET.get("next"))
+        if check_vault_password(request.POST.get("password") or ""):
+            unlock_vault(request)
+            return redirect(next_url)
+        messages.error(request, "Wrong password.")
+        return render(request, "core/credential_unlock.html", {"next_url": next_url})
+
+
+class CredentialLockView(View):
+    def post(self, request):
+        lock_vault(request)
+        messages.success(request, "Login credentials locked.")
+        return redirect("core:credential-unlock")
+
+
+class CredentialListView(LoginRequired, VaultRequiredMixin, SearchFilterMixin, PaginationMixin, ListView):
+    model = LoginCredential
+    template_name = "core/credential_list.html"
+    context_object_name = "credentials"
+    search_fields = ["system_name", "username", "url", "notes"]
+    default_sort = "title"
+    sort_map = {
+        "updated": "-updated_at",
+        "created": "-created_at",
+        "title": "system_name",
+    }
+
+
+class CredentialCreateView(LoginRequired, VaultRequiredMixin, WorkHubFormMixin, CreateView):
+    model = LoginCredential
+    form_class = LoginCredentialForm
+    template_name = "core/credential_form.html"
+    success_url = reverse_lazy("core:credential-list")
+    success_message = "Credential saved."
+    entity_type = "credential"
+    activity_action = "created"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "New credential"
+        return context
+
+
+class CredentialUpdateView(LoginRequired, VaultRequiredMixin, WorkHubFormMixin, UpdateView):
+    model = LoginCredential
+    form_class = LoginCredentialForm
+    template_name = "core/credential_form.html"
+    success_url = reverse_lazy("core:credential-list")
+    success_message = "Credential updated."
+    entity_type = "credential"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit credential"
+        return context
+
+
+class CredentialDeleteView(LoginRequired, VaultRequiredMixin, DeleteView):
+    model = LoginCredential
+    template_name = "includes/confirm_delete.html"
+    success_url = reverse_lazy("core:credential-list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["object_label"] = self.object.system_name
+        context["warning"] = "This login will be removed from workhub."
+        context["cancel_url"] = reverse_lazy("core:credential-list")
+        return context
+
+    def form_valid(self, form):
+        messages.success(self.request, "Credential deleted.")
         return super().form_valid(form)
